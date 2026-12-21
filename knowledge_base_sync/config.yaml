@@ -1,6 +1,6 @@
 name: "Knowledge Base Sync (Test)"
-description: "Leseprobe der Home-Assistant-Register, ohne Notion-Verbindung."
-version: "0.1.0"
+description: "Lesender Abgleich von HA-Bereichen mit einer Notion-Datenquelle."
+version: "0.2.0"
 slug: "knowledge_base_sync"
 arch:
   - aarch64
@@ -8,3 +8,9 @@ init: false
 startup: once
 boot: manual
 homeassistant_api: true
+options:
+  notion_token: ""
+  notion_areas_data_source_id: ""
+schema:
+  notion_token: password?
+  notion_areas_data_source_id: str?

@@ -1,9 +1,13 @@
 # Knowledge Base Sync (Test)
 
-Install the app, start it manually and open its log. It counts floors, areas, device and entity registry entries, integration entries and labels. It reports whether all six calls succeeded and then stops.
+Version 0.2.0 extends the manual registry probe with a read-only comparison of Home Assistant areas against an existing Notion data source.
 
-This is a connectivity test only; it does not change Home Assistant configuration or write data to Notion. Registry counts also include entries that may be disabled or unused. No runtime configuration is needed.
+1. Create an internal Notion connection with read-content access. Share only the intended test database with it.
+2. In the app Configuration tab, enter `notion_token` (the internal connection token) and `notion_areas_data_source_id` (the data source UUID, not the database page ID).
+3. Save, start manually, and inspect the log. The app stops automatically.
 
-The Supervisor's API proxy grants administrative access; the implemented commands are read-only. The probe does not print tokens or registry contents.
+The data source must have text properties `HA-Bereich-ID`, `HA-Name`, `HA-Etagen-ID`, and select property `Etage`. Area IDs match existing records; the other three fields are compared with the current HA registry. Unassigned floors use the select label "Unbekannt". Manual rows without IDs are left alone. Duplicate IDs are flagged rather than matched. No records are created, updated, or deleted.
 
-Supported architecture: aarch64. The app has no exposed network ports.
+The Notion API receives only authentication and read requests for the selected data source. No Home Assistant inventory is sent to Notion. The log shows counts only, never raw metadata or tokens. The token stays in local app options (which may be included in protected HA backups).
+
+The Home Assistant Supervisor API proxy grants administrative access; implemented commands are read-only. No exposed ports. Supported architecture: aarch64.

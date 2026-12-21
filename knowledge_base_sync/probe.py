@@ -1,6 +1,7 @@
 import json
 import os
 import websocket
+from rooms import compare_with_notion
 
 COMMANDS = (
     ("Etagen", "config/floor_registry/list"),
@@ -29,6 +30,7 @@ def main():
 
         print("HA-Leseprobe: verbunden.")
         ok = True
+        registries = {}
         for i, (name, command) in enumerate(COMMANDS, 1):
             ws.send(json.dumps({"id": i, "type": command}))
             result = json.loads(ws.recv())
@@ -38,10 +40,14 @@ def main():
                 print(f"{name}: Abruf fehlgeschlagen.")
                 ok = False
                 continue
+            registries[command] = data
             print(f"{name}: {len(data)}")
 
         print("Leseprobe erfolgreich." if ok else "Leseprobe unvollstaendig.")
-        return 0 if ok else 1
+        if not ok:
+            return 1
+        return compare_with_notion(registries["config/floor_registry/list"],
+                                   registries["config/area_registry/list"])
     except Exception as exc:
         print(f"Leseprobe abgebrochen: {type(exc).__name__}")
         return 1
