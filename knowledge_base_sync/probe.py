@@ -2,6 +2,7 @@ import json
 import os
 import websocket
 from rooms import compare_with_notion
+from devices import compare_devices_with_notion
 
 COMMANDS = (
     ("Etagen", "config/floor_registry/list"),
@@ -46,8 +47,11 @@ def main():
         print("Leseprobe erfolgreich." if ok else "Leseprobe unvollstaendig.")
         if not ok:
             return 1
-        return compare_with_notion(registries["config/floor_registry/list"],
-                                   registries["config/area_registry/list"])
+        areas_ok = compare_with_notion(registries["config/floor_registry/list"],
+                                       registries["config/area_registry/list"])
+        devices_ok = compare_devices_with_notion(registries["config/device_registry/list"],
+                                                 registries["config_entries/get"])
+        return max(areas_ok, devices_ok)
     except Exception as exc:
         print(f"Leseprobe abgebrochen: {type(exc).__name__}")
         return 1

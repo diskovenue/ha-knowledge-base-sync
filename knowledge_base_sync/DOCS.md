@@ -1,6 +1,6 @@
 # Knowledge Base Sync (Test)
 
-Version 0.3.0 compares Home Assistant areas with one existing Notion data source and can optionally synchronize changes.
+Version 0.4.0 compares Home Assistant areas with one existing Notion data source and can optionally synchronize changes.
 
 1. Create an internal Notion connection with read content access. For write mode, enable update and insert content capabilities, and share only the intended data source.
 2. Enter the connection token in `notion_token` and the data source UUID (or a database UUID with exactly one source) in `notion_areas_data_source_id` in the local app configuration.
@@ -12,3 +12,7 @@ Required properties: text `HA-Bereich-ID`, `HA-Name`, `HA-Etagen-ID`; select `Et
 A 404 can mean an incorrect UUID or missing access; grant access to the intended database. A 403 in write mode can mean the connection lacks update/insert capabilities. The Notion API receives only authentication, selected read requests and, in explicitly enabled write modes, room names, IDs and assigned floors. No live states, device registry, secrets or unrelated HA data are exported. Logs contain summary counts only. The token stays in local app options (which may be included in protected HA backups).
 
 The Home Assistant Supervisor API proxy grants administrative access; implemented HA commands are read-only. No exposed ports. Supported architecture: aarch64.
+
+## Device inventory dry run (optional)
+
+Set `notion_devices_data_source_id` to an explicitly shared inventory source (or database with one source). Required rich-text fields: `HA-Geräte-ID`, `Weitere HA-Geräte-IDs` (one UUID per line), and `HA-Name`. Leave empty to disable. The inventory is always read-only, even when area sync is in apply mode. Matches are based solely on explicitly stored IDs, including additional registrations of the same physical device. No name-based merges, updates, creation or deletion. Unmapped and missing IDs require review; FRITZ-only tracked devices, logical services and disabled registrations are counted separately. Unclassified entries and candidates may include existing equipment, not necessarily new devices. Duplicate claims return a nonzero result. Names, device IDs, live sensor values, identifiers, connection details and configuration contents are not sent from HA to Notion by this audit or printed in logs. Only aggregate diagnostic counts are logged. Existing area write mode remains unchanged.

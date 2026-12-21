@@ -35,7 +35,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def notion_request(token, source_id, query=None, resource="data_sources"):
+def notion_request(token, source_id, query=None, resource="data_sources", property_schema=PROPERTIES):
     """Only GET metadata and POST query (read); no mutation endpoints."""
     if resource not in ("data_sources", "databases") or (resource == "databases" and query is not None):
         raise ProbeError("Ungueltige Notion-Leseoperation")
@@ -45,7 +45,7 @@ def notion_request(token, source_id, query=None, resource="data_sources"):
         # Since 2026-12-01, list responses contain only the title by default.
         # Explicitly request only the fields we read, using repeated URL parameters.
         url += "/query?" + urllib.parse.urlencode(
-            [("filter_properties", name) for name in PROPERTIES]
+            [("filter_properties", name) for name in property_schema]
         )
         data = json.dumps(query).encode("utf-8")
     return api_request(token, url, "GET" if query is None else "POST", data)
@@ -86,7 +86,7 @@ def api_request(token, url, method, data=None):
     return result
 
 
-def read_rows(token, source_id, with_source=False):
+def read_rows(token, source_id, with_source=False, property_schema=PROPERTIES):
     try:
         metadata = notion_request(token, source_id)
     except NotionHttpError as error:
@@ -113,9 +113,9 @@ def read_rows(token, source_id, with_source=False):
     if not isinstance(properties, dict) or any(
         not isinstance(properties.get(name), dict)
         or properties[name].get("type") != kind
-        for name, kind in PROPERTIES.items()
+        for name, kind in property_schema.items()
     ):
-        raise ProbeError("Notion-Datenquelle hat nicht das erwartete Bereichsschema")
+        raise ProbeError("Notion-Datenquelle hat nicht das erwartete Schema")
     rows = []
     cursor = None
     seen = set()
@@ -123,7 +123,7 @@ def read_rows(token, source_id, with_source=False):
         body = {"page_size": 100}
         if cursor:
             body["start_cursor"] = cursor
-        result = notion_request(token, source_id, body)
+        result = notion_request(token, source_id, body, property_schema=property_schema)
         entries = result.get("results")
         if (result.get("object") != "list" or not isinstance(entries, list)
                 or not isinstance(result.get("has_more"), bool)
@@ -143,8 +143,8 @@ def read_rows(token, source_id, with_source=False):
     raise ProbeError("Notion-Sicherheitslimit fuer Seitenabfragen erreicht")
 
 
-def text_property(properties, name):
-    kind = PROPERTIES[name]
+def text_property(properties, name, property_schema=PROPERTIES):
+    kind = property_schema[name]
     prop = properties.get(name)
     if not isinstance(prop, dict) or prop.get("type") != kind:
         raise ProbeError("Notion-Datensatz hat ein abweichendes Bereichsschema")

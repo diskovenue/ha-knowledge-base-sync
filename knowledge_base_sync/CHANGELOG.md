@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Optional read-only device inventory audit against a separate Notion data source.
+- Recognize explicitly recorded primary and additional HA device IDs; report duplicate claims, missing registrations, and technical name differences.
+- Classify unmapped registrations conservatively; no inventory writes or private device details in logs.
+
 ## 0.3.0
 
 - Opt-in area synchronization with safe dry-run default, separate same-value write probe and apply modes.
