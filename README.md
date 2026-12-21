@@ -3,7 +3,7 @@ Home Assistant to Notion synchronization
 
 ## Status
 
-Experimental version 0.2.1: read-only registry probe and Notion area comparison for Home Assistant OS (aarch64). The app runs manually, logs counts, and exits. It makes authenticated read requests to Notion if configured, but sends no HA inventory and performs no mutations.
+Experimental version 0.2.2: read-only registry probe and Notion area comparison for Home Assistant OS (aarch64). The app runs manually, logs counts, and exits. It makes authenticated read requests to Notion if configured, but sends no HA inventory and performs no mutations.
 
 ## Installation
 

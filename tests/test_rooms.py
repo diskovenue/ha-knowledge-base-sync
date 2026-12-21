@@ -1,4 +1,7 @@
 import sys
+import io
+import json
+from urllib.parse import parse_qs, urlsplit
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -39,6 +42,39 @@ class RoomsTest(unittest.TestCase):
             "identisch": 1, "abweichend": 1, "neu": 1,
             "nur_notion": 1, "doppelte_ids": 1, "manuell": 1,
         })
+
+    @patch("rooms.urllib.request.build_opener")
+    def test_api_query_requests_required_properties(self, build_opener):
+        source = "01234567-89ab-cdef-0123-456789abcdef"
+        opener = build_opener.return_value
+        metadata = {"properties": {name: {"type": kind} for name, kind in PROPERTIES.items()}}
+        # Model the API's title-only default and return full rows only when the
+        # required properties are explicitly requested via the query string.
+        def open_request(request, timeout):
+            url = urlsplit(request.full_url)
+            self.assertEqual(url.hostname, "api.notion.com")
+            self.assertEqual(request.get_header("Notion-version"), "2026-12-01")
+            if request.get_method() == "GET":
+                self.assertEqual(url.path, "/v1/data_sources/" + source)
+                self.assertEqual(url.query, "")
+                payload = metadata
+            else:
+                self.assertEqual(request.get_method(), "POST")
+                self.assertEqual(url.path, "/v1/data_sources/" + source + "/query")
+                self.assertEqual(json.loads(request.data), {"page_size": 100})
+                fields = parse_qs(url.query).get("filter_properties", [])
+                self.assertCountEqual(fields, PROPERTIES)
+                payload = {"object": "list", "has_more": False, "results": [row("a", "A", "level", "Level"), row()]}
+            return io.BytesIO(json.dumps(payload).encode())
+        opener.open.side_effect = open_request
+        counts = compare(self.floors, self.areas, read_rows("test-token", source))
+        self.assertEqual(counts["identisch"], 1)
+        self.assertEqual(counts["manuell"], 1)
+        self.assertEqual(opener.open.call_count, 2)
+
+    def test_missing_page_properties_fails_closed(self):
+        with self.assertRaises(ProbeError):
+            compare(self.floors, self.areas, [{"object": "page", "properties": {"Name": {"type": "title", "title": []}}}])
 
     def test_duplicate_ha_id(self):
         with self.assertRaises(ProbeError):

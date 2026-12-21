@@ -1,6 +1,6 @@
 # Knowledge Base Sync (Test)
 
-Version 0.2.1 extends the manual registry probe with a read-only comparison of Home Assistant areas against an existing Notion data source.
+Version 0.2.2 extends the manual registry probe with a read-only comparison of Home Assistant areas against an existing Notion data source.
 
 1. Create an internal Notion connection with read-content access. Share only the intended test database with it.
 2. In the app Configuration tab, enter `notion_token` (the internal connection token) and `notion_areas_data_source_id` (the data source UUID or a database UUID with exactly one data source).

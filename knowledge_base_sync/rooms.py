@@ -2,6 +2,7 @@
 
 import json
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from collections import Counter
@@ -38,7 +39,11 @@ def notion_request(token, source_id, query=None, resource="data_sources"):
     url = API_BASE + resource + "/" + str(uuid.UUID(source_id))
     data = None
     if query is not None:
-        url += "/query"
+        # Since 2026-12-01, list responses contain only the title by default.
+        # Explicitly request the four fields we read, using repeated URL parameters.
+        url += "/query?" + urllib.parse.urlencode(
+            [("filter_properties", name) for name in PROPERTIES]
+        )
         data = json.dumps(query).encode("utf-8")
     request = urllib.request.Request(
         url, data=data,

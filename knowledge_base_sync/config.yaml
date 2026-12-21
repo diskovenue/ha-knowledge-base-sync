@@ -1,6 +1,6 @@
 name: "Knowledge Base Sync (Test)"
 description: "Lesender Abgleich von HA-Bereichen mit einer Notion-Datenquelle."
-version: "0.2.1"
+version: "0.2.2"
 slug: "knowledge_base_sync"
 arch:
   - aarch64

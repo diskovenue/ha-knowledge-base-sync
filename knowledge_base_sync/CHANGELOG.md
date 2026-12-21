@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+- Explicitly request area properties in Notion queries to support the title-only default introduced in API version 2026-12-01.
+- Keep the comparison read-only and fail closed on missing properties.
+
 ## 0.2.1
 
 - Accept a database UUID and resolve its single data source using the read-only Notion API.
