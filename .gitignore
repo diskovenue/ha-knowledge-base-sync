@@ -1,0 +1,6 @@
+.env
+.env.*
+options.json
+secrets.yaml
+__pycache__/
+*.pyc

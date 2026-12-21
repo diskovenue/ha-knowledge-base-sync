@@ -1,0 +1,10 @@
+name: "Knowledge Base Sync (Test)"
+description: "Leseprobe der Home-Assistant-Register, ohne Notion-Verbindung."
+version: "0.1.0"
+slug: "knowledge_base_sync"
+arch:
+  - aarch64
+init: false
+startup: once
+boot: manual
+homeassistant_api: true

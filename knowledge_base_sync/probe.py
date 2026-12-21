@@ -1,0 +1,53 @@
+import json
+import os
+import websocket
+
+COMMANDS = (
+    ("Etagen", "config/floor_registry/list"),
+    ("Bereiche", "config/area_registry/list"),
+    ("Geraeteregistrierungen", "config/device_registry/list"),
+    ("Entitaetsregistrierungen", "config/entity_registry/list"),
+    ("Integrationseintraege", "config_entries/get"),
+    ("Labels", "config/label_registry/list"),
+)
+
+def main():
+    ws = None
+    try:
+        ws = websocket.create_connection(
+            "ws://supervisor/core/websocket", timeout=20,
+            suppress_origin=True,
+        )
+        if json.loads(ws.recv()).get("type") != "auth_required":
+            raise RuntimeError("unexpected_auth")
+        ws.send(json.dumps({
+            "type": "auth",
+            "access_token": os.environ["SUPERVISOR_TOKEN"],
+        }))
+        if json.loads(ws.recv()).get("type") != "auth_ok":
+            raise RuntimeError("authentication_failed")
+
+        print("HA-Leseprobe: verbunden.")
+        ok = True
+        for i, (name, command) in enumerate(COMMANDS, 1):
+            ws.send(json.dumps({"id": i, "type": command}))
+            result = json.loads(ws.recv())
+            data = result.get("result")
+            if (result.get("id") != i or result.get("success") is not True
+                    or not isinstance(data, list)):
+                print(f"{name}: Abruf fehlgeschlagen.")
+                ok = False
+                continue
+            print(f"{name}: {len(data)}")
+
+        print("Leseprobe erfolgreich." if ok else "Leseprobe unvollstaendig.")
+        return 0 if ok else 1
+    except Exception as exc:
+        print(f"Leseprobe abgebrochen: {type(exc).__name__}")
+        return 1
+    finally:
+        if ws is not None:
+            ws.close()
+
+if __name__ == "__main__":
+    raise SystemExit(main())
