@@ -6,7 +6,7 @@ import urllib.request
 import uuid
 from collections import Counter
 
-API_BASE = "https://api.notion.com/v1/data_sources/"
+API_BASE = "https://api.notion.com/v1/"
 API_VERSION = "2026-12-01"
 PROPERTIES = {
     "HA-Bereich-ID": "rich_text",
@@ -20,14 +20,22 @@ class ProbeError(Exception):
     """Fixed, non-sensitive message for the local log."""
 
 
+class NotionHttpError(ProbeError):
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
 
 
-def notion_request(token, source_id, query=None):
+def notion_request(token, source_id, query=None, resource="data_sources"):
     """Only GET metadata and POST query (read); no mutation endpoints."""
-    url = API_BASE + str(uuid.UUID(source_id))
+    if resource not in ("data_sources", "databases") or (resource == "databases" and query is not None):
+        raise ProbeError("Ungueltige Notion-Leseoperation")
+    url = API_BASE + resource + "/" + str(uuid.UUID(source_id))
     data = None
     if query is not None:
         url += "/query"
@@ -52,8 +60,8 @@ def notion_request(token, source_id, query=None):
             404: "Datenquellen-ID oder Seitenfreigabe pruefen",
             429: "API-Limit erreicht; spaeter erneut versuchen",
         }
-        raise ProbeError(
-            f"Notion HTTP {error.code}: {hints.get(error.code, 'Abruf fehlgeschlagen')}"
+        raise NotionHttpError(
+            error.code, f"Notion HTTP {error.code}: {hints.get(error.code, 'Abruf fehlgeschlagen')}"
         ) from None
     if not isinstance(result, dict):
         raise ProbeError("Unerwartete Notion-Antwort")
@@ -61,7 +69,28 @@ def notion_request(token, source_id, query=None):
 
 
 def read_rows(token, source_id):
-    metadata = notion_request(token, source_id)
+    try:
+        metadata = notion_request(token, source_id)
+    except NotionHttpError as error:
+        if error.status != 404:
+            raise
+        # Accept a database UUID as well as a data source UUID. Resolve only
+        # the configured database, never search the workspace or guess a source.
+        try:
+            database = notion_request(token, source_id, resource="databases")
+        except NotionHttpError as db_error:
+            if db_error.status == 404:
+                raise ProbeError("Notion HTTP 404: Datenbank/Datenquelle nicht erreichbar; Freigabe und Workspace pruefen") from None
+            raise
+        sources = database.get("data_sources")
+        if database.get("object") != "database" or not isinstance(sources, list) or len(sources) != 1:
+            raise ProbeError("Notion-Datenbank hat keine eindeutige Datenquelle; bitte deren UUID angeben")
+        try:
+            source_id = str(uuid.UUID(sources[0]["id"]))
+        except (ValueError, KeyError, TypeError, AttributeError):
+            raise ProbeError("Notion-Datenbank liefert keine gueltige Datenquellen-ID") from None
+        metadata = notion_request(token, source_id)
+        print("Notion-Datenquelle aus Datenbank aufgeloest.")
     properties = metadata.get("properties", {})
     if not isinstance(properties, dict) or any(
         not isinstance(properties.get(name), dict)
@@ -80,7 +109,7 @@ def read_rows(token, source_id):
         entries = result.get("results")
         if (result.get("object") != "list" or not isinstance(entries, list)
                 or not isinstance(result.get("has_more"), bool)
-                or result.get("request_status", {}).get("type") == "incomplete"):
+                or (result.get("request_status") or {}).get("type") == "incomplete"):
             raise ProbeError("Notion-Abfrage unvollstaendig")
         for entry in entries:
             if not isinstance(entry, dict) or entry.get("object") != "page":

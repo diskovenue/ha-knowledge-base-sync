@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Accept a database UUID and resolve its single data source using the read-only Notion API.
+- Clarify missing access and ambiguous data source errors.
+
 ## 0.2.0
 
 - Optional Notion connectivity and room/area comparison (dry run).

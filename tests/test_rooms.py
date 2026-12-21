@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "knowledge_base_sync"))
-from rooms import compare, read_rows, PROPERTIES, ProbeError
+from rooms import compare, read_rows, PROPERTIES, ProbeError, NotionHttpError
 
 
 def row(key="", name="", floor_id="", floor_name=""):
@@ -58,6 +58,29 @@ class RoomsTest(unittest.TestCase):
         ]
         self.assertEqual(len(read_rows("test-token", "test-id")), 2)
         self.assertEqual(request.call_args.args[2], {"page_size": 100, "start_cursor": "next"})
+
+    @patch("rooms.notion_request")
+    def test_database_resolution(self, request):
+        source = "01234567-89ab-cdef-0123-456789abcdef"
+        request.side_effect = [
+            NotionHttpError(404, "not found"),
+            {"object": "database", "data_sources": [{"id": source}]},
+            {"properties": {name: {"type": kind} for name, kind in PROPERTIES.items()}},
+            {"object": "list", "results": [row("a")], "has_more": False},
+        ]
+        self.assertEqual(len(read_rows("test-token", "database-id")), 1)
+        self.assertEqual(request.call_args_list[1].kwargs["resource"], "databases")
+        self.assertEqual(request.call_args_list[2].args[1], source)
+
+    @patch("rooms.notion_request")
+    def test_ambiguous_database(self, request):
+        request.side_effect = [
+            NotionHttpError(404, "not found"),
+            {"object": "database", "data_sources": [{"id": "a"}, {"id": "b"}]},
+        ]
+        with self.assertRaises(ProbeError):
+            read_rows("test-token", "database-id")
+        self.assertEqual(request.call_count, 2)
 
     @patch("rooms.notion_request")
     def test_wrong_schema(self, request):
