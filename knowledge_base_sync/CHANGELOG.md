@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Independent opt-in device name synchronization using existing primary HA IDs. The title and HA name are both HA-owned.
+- Validate the complete plan, check the page identity and prior values before each patch, and verify after writing.
+- Read-only remains the device default; no creation, deletion, name-based matching, or changes to manually recorded device rows.
+
 ## 0.4.0
 
 - Optional read-only device inventory audit against a separate Notion data source.

@@ -318,9 +318,9 @@ def plan_sync(floors, areas, rows, source_id):
     return actions
 
 
-def retrieve_page(token, page_id):
+def retrieve_page(token, page_id, property_schema=PROPERTIES):
     url = API_BASE + "pages/" + str(uuid.UUID(page_id)) + "?" + urllib.parse.urlencode(
-        [("filter_properties", name) for name in PROPERTIES]
+        [("filter_properties", name) for name in property_schema]
     )
     return api_request(token, url, "GET")
 

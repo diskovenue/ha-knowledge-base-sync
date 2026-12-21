@@ -3,7 +3,7 @@ Home Assistant to Notion synchronization
 
 ## Status
 
-Experimental version 0.4.0: manual area comparison and optional area synchronization for Home Assistant OS (aarch64). Dry run is the default. Write mode must be explicitly enabled and only sends area names, IDs and floors to the configured Notion data source. Optional read-only device inventory audit compares existing explicit IDs and logs aggregate counts only. No deletion, device inventory writes or raw state export.
+Experimental version 0.5.0: optional area synchronization and device-name synchronization for Home Assistant OS (aarch64). Each scope has its own read-only default and opt-in write mode. Existing device inventory rows are matched solely by stable primary device ID. If enabled, both the technical HA name and visible Notion title follow the current Home Assistant name exactly. No new device rows, deletion, or raw state export. Unmatched registrations and other device properties are not yet synchronized.
 
 ## Installation
 
