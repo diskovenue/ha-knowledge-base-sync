@@ -1,6 +1,6 @@
 name: "Knowledge Base Sync (Test)"
-description: "Lesender Abgleich von HA-Bereichen mit einer Notion-Datenquelle."
-version: "0.2.2"
+description: "Optionaler, geschuetzter Abgleich von HA-Bereichen mit einer Notion-Datenquelle."
+version: "0.3.0"
 slug: "knowledge_base_sync"
 arch:
   - aarch64
@@ -11,6 +11,8 @@ homeassistant_api: true
 options:
   notion_token: ""
   notion_areas_data_source_id: ""
+  notion_sync_mode: "dry_run"
 schema:
   notion_token: password?
   notion_areas_data_source_id: str?
+  notion_sync_mode: list(dry_run|verify_write|apply)

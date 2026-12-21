@@ -3,7 +3,7 @@ Home Assistant to Notion synchronization
 
 ## Status
 
-Experimental version 0.2.2: read-only registry probe and Notion area comparison for Home Assistant OS (aarch64). The app runs manually, logs counts, and exits. It makes authenticated read requests to Notion if configured, but sends no HA inventory and performs no mutations.
+Experimental version 0.3.0: manual area comparison and optional area synchronization for Home Assistant OS (aarch64). Dry run is the default. Write mode must be explicitly enabled and only sends area names, IDs and floors to the configured Notion data source. No deletion, device inventory or raw state export.
 
 ## Installation
 
@@ -11,7 +11,7 @@ Experimental version 0.2.2: read-only registry probe and Notion area comparison 
 
 Install **Knowledge Base Sync (Test)**, start it manually, and inspect its log. It stops automatically after the probe. Alternatively, add the repository URL manually in the Home Assistant app store.
 
-The app uses the internal Supervisor proxy for the Home Assistant WebSocket API. This access has administrative privileges; the probe code performs only registry reads. No extra network ports are needed. For the optional Notion dry run, configure a restricted internal connection token and data source ID in local app options. See [configuration instructions](knowledge_base_sync/DOCS.md).
+The app uses the internal Supervisor proxy for the Home Assistant WebSocket API. This access has administrative privileges; the probe code performs only registry reads. No extra network ports are needed. For optional Notion synchronization, configure a restricted internal connection token and data source ID in local app options. See [configuration instructions](knowledge_base_sync/DOCS.md).
 
 ## Planned
 

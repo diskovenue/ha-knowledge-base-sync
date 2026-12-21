@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Opt-in area synchronization with safe dry-run default, separate same-value write probe and apply modes.
+- Create new area pages and update changed HA-managed properties by stable area ID; preserve manual notes, custom titles and unrelated properties.
+- Stop on duplicate IDs, manual-name collisions, concurrent edits or excessive changes. Never archive or delete pages; verify the result after applying.
+
 ## 0.2.2
 
 - Explicitly request area properties in Notion queries to support the title-only default introduced in API version 2026-12-01.
