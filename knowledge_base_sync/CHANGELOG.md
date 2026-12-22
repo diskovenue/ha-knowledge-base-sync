@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- Independent opt-in synchronization of available manufacturer/model fields and the primary device's actual HA area relation.
+- Validate the room data source and complete area mappings before writing; explicitly unassigned HA areas clear the managed area relation.
+- Keep hardware information unchanged for pure FRITZ network trackers and missing hardware metadata; report these limitations.
+
 ## 0.5.0
 
 - Independent opt-in device name synchronization using existing primary HA IDs. The title and HA name are both HA-owned.

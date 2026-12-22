@@ -3,6 +3,7 @@ import os
 import websocket
 from rooms import compare_with_notion
 from devices import compare_devices_with_notion
+from device_details import sync_device_details
 
 COMMANDS = (
     ("Etagen", "config/floor_registry/list"),
@@ -51,7 +52,10 @@ def main():
                                        registries["config/area_registry/list"])
         devices_ok = compare_devices_with_notion(registries["config/device_registry/list"],
                                                  registries["config_entries/get"])
-        return max(areas_ok, devices_ok)
+        details_ok = sync_device_details(registries["config/device_registry/list"],
+                                         registries["config_entries/get"],
+                                         registries["config/area_registry/list"]) if not areas_ok else 1
+        return max(areas_ok, devices_ok, details_ok)
     except Exception as exc:
         print(f"Leseprobe abgebrochen: {type(exc).__name__}")
         return 1
