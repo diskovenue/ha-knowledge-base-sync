@@ -4,6 +4,7 @@ COPY probe.py /probe.py
 COPY rooms.py /rooms.py
 COPY devices.py /devices.py
 COPY device_details.py /device_details.py
+COPY device_inventory.py /device_inventory.py
 COPY run.sh /run.sh
 RUN chmod 0755 /run.sh
 CMD ["/run.sh"]

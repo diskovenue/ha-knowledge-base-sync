@@ -3,7 +3,7 @@ Home Assistant to Notion synchronization
 
 ## Status
 
-Experimental version 0.6.0: optional area synchronization, device-name synchronization, and device metadata synchronization for Home Assistant OS (aarch64). Each scope has its own read-only default and opt-in write mode. Existing device inventory rows are matched solely by stable primary device ID. Supported device fields are the primary name and visible title, available manufacturer/model (excluding pure network trackers), and area relations based on HA area IDs. No new device rows, deletion, or raw state export. Unmatched registrations and other device properties are not yet synchronized.
+Experimental version 0.7.0: independent opt-in synchronization of HA areas, device names, available hardware details and HA registration membership (Home Assistant OS, aarch64). Stable primary and explicitly recorded additional device IDs identify existing rows. The inventory scope can create new relevant registrations and record whether a mapped device is registered, partially registered, disabled or no longer registered. Strong, unique legacy matches use a previously recorded HA name plus matching model, manufacturer evidence and area; ambiguous matches are skipped. Unmapped network trackers, logical services and disabled registrations are excluded. There is no physical-disposal inference, page deletion, archival, automatic merging of unrelated devices, or raw state export.
 
 ## Installation
 

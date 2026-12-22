@@ -149,7 +149,7 @@ def apply_device_names(token, source, actions):
     return len(actions)
 
 
-def compare_devices_with_notion(devices, config_entries):
+def compare_devices_with_notion(devices, config_entries, missing_managed=False):
     try:
         with open("/data/options.json", encoding="utf-8") as handle:
             options = json.load(handle)
@@ -200,7 +200,7 @@ def compare_devices_with_notion(devices, config_entries):
             raise ProbeError("Geraete-Namensabgleich nach Schreiben nicht vollstaendig")
         print(f"Geraete-Namensabgleich erfolgreich: {written} aktualisiert; "
               f"{after['mapped_rows'] - after['primary_missing'] - after['name_unavailable']} Namen abgeglichen.")
-        if after["primary_missing"] or after["secondary_missing"] or after["name_unavailable"]:
+        if after["name_unavailable"] or ((after["primary_missing"] or after["secondary_missing"]) and not missing_managed):
             print("Hinweis: fehlende Registrierungen oder Namen bleiben unveraendert; Bestand nicht vollstaendig.")
             return 1
         return 0

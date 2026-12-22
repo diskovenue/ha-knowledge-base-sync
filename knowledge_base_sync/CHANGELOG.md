@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- Independent opt-in inventory membership synchronization; create eligible new device rows with stable IDs and available details.
+- Preserve all historical rows, record registry presence/partial presence/disabled/missing, and restore status when an ID returns. No deletion.
+- Exclude unassigned services, network trackers, disabled entries and ambiguous device identity; cautiously attach only uniquely corroborated legacy records.
+- Validate schema, reject large missing batches, replan each new/link operation and verify the completed result.
+
 ## 0.6.0
 
 - Independent opt-in synchronization of available manufacturer/model fields and the primary device's actual HA area relation.
