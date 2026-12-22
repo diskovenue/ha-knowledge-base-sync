@@ -1,6 +1,6 @@
 name: "Knowledge Base Sync (Test)"
-description: "Geschuetzter Abgleich von HA-Bereichen, Geraetenamen, Details und Geraetebestand mit Notion."
-version: "0.7.0"
+description: "Geschuetzter Abgleich von HA-Bereichen, Geraetenamen, Details und Geraetebestand und Integrationen mit Notion."
+version: "0.8.0"
 slug: "knowledge_base_sync"
 arch:
   - aarch64
@@ -12,15 +12,19 @@ options:
   notion_token: ""
   notion_areas_data_source_id: ""
   notion_devices_data_source_id: ""
+  notion_integrations_data_source_id: ""
   notion_sync_mode: "dry_run"
   notion_devices_sync_mode: "dry_run"
   notion_device_details_mode: "dry_run"
   notion_device_inventory_mode: "dry_run"
+  notion_integrations_sync_mode: "dry_run"
 schema:
   notion_token: password?
   notion_areas_data_source_id: str?
   notion_devices_data_source_id: str?
+  notion_integrations_data_source_id: str?
   notion_sync_mode: list(dry_run|verify_write|apply)
   notion_devices_sync_mode: list(dry_run|apply)
   notion_device_details_mode: list(dry_run|apply)
   notion_device_inventory_mode: list(dry_run|apply)
+  notion_integrations_sync_mode: list(dry_run|apply)

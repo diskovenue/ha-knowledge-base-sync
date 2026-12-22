@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+
+- Independent opt-in integration-domain membership and aggregated load status from configured entries; excludes ignored discoveries and preserves existing friendly titles.
+- Dry-run default, schema and identity validation, no account/configuration details, no deletions, guarded writes and post-write verification.
+
 ## 0.7.0
 
 - Independent opt-in inventory membership synchronization; create eligible new device rows with stable IDs and available details.

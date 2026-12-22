@@ -5,6 +5,7 @@ from rooms import compare_with_notion
 from devices import compare_devices_with_notion
 from device_details import sync_device_details
 from device_inventory import sync_inventory
+from integrations import sync_integrations
 
 COMMANDS = (
     ("Etagen", "config/floor_registry/list"),
@@ -60,7 +61,8 @@ def main():
         details_ok = sync_device_details(registries["config/device_registry/list"],
                                          registries["config_entries/get"],
                                          registries["config/area_registry/list"]) if not areas_ok else 1
-        return max(areas_ok, stock_status, devices_ok, details_ok)
+        integrations_ok = sync_integrations(registries["config_entries/get"])
+        return max(areas_ok, stock_status, devices_ok, details_ok, integrations_ok)
     except Exception as exc:
         print(f"Leseprobe abgebrochen: {type(exc).__name__}")
         return 1
