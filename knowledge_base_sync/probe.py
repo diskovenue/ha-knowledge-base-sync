@@ -7,6 +7,7 @@ from device_details import sync_device_details
 from device_inventory import sync_inventory
 from integrations import sync_integrations
 from device_integrations import sync_device_integrations
+from ha_links import sync_ha_links
 
 COMMANDS = (
     ("Etagen", "config/floor_registry/list"),
@@ -69,7 +70,14 @@ def main():
         else:
             relations_ok = sync_device_integrations(registries["config/device_registry/list"],
                                                     registries["config_entries/get"])
-        return max(areas_ok, stock_status, devices_ok, details_ok, integrations_ok, relations_ok)
+        if areas_ok or stock_status or devices_ok or details_ok or integrations_ok or relations_ok:
+            print("HA-Links: wegen fehlgeschlagenem vorherigen Abgleich uebersprungen.")
+            links_ok = 1
+        else:
+            links_ok = sync_ha_links(registries["config/area_registry/list"],
+                                     registries["config/device_registry/list"],
+                                     registries["config_entries/get"])
+        return max(areas_ok, stock_status, devices_ok, details_ok, integrations_ok, relations_ok, links_ok)
     except Exception as exc:
         print(f"Leseprobe abgebrochen: {type(exc).__name__}")
         return 1

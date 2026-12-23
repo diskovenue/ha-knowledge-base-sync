@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0
+
+- Independent opt-in direct HA links for confirmed rooms, devices and configured integration domains; configured local origin only, no credentials in URLs. Clear removed links and use confirmed device aliases when the primary registration is missing. Dry-run, bounded writes and verification.
+
 ## 0.9.0
 
 - Independent opt-in automatic device-to-integration relation synchronization from confirmed primary and additional device registrations. Validates bidirectional relation schema and complete current domain mappings; deduplicates links, preserves legacy fields, and verifies changes.

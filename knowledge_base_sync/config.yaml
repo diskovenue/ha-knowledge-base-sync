@@ -1,6 +1,6 @@
 name: "Knowledge Base Sync (Test)"
-description: "Geschuetzter Abgleich von HA-Bereichen, Geraetenamen, Details und Geraetebestand, Integrationen und Beziehungen mit Notion."
-version: "0.9.0"
+description: "Geschuetzter Abgleich von HA-Bereichen, Geraetenamen, Details und Geraetebestand, Integrationen, Beziehungen und Direktlinks mit Notion."
+version: "0.10.0"
 slug: "knowledge_base_sync"
 arch:
   - aarch64
@@ -19,6 +19,8 @@ options:
   notion_device_inventory_mode: "dry_run"
   notion_integrations_sync_mode: "dry_run"
   notion_device_integrations_mode: "dry_run"
+  home_assistant_base_url: ""
+  notion_ha_links_mode: "dry_run"
 schema:
   notion_token: password?
   notion_areas_data_source_id: str?
@@ -30,3 +32,5 @@ schema:
   notion_device_inventory_mode: list(dry_run|apply)
   notion_integrations_sync_mode: list(dry_run|apply)
   notion_device_integrations_mode: list(dry_run|apply)
+  home_assistant_base_url: str?
+  notion_ha_links_mode: list(dry_run|apply)

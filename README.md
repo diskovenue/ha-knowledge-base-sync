@@ -3,7 +3,7 @@ Home Assistant to Notion synchronization
 
 ## Status
 
-Experimental version 0.9.0: independent opt-in synchronization of HA areas, device names, available hardware details and HA registration membership (Home Assistant OS, aarch64). Stable primary and explicitly recorded additional device IDs identify existing rows. The inventory scope can create new relevant registrations and record whether a mapped device is registered, partially registered, disabled or no longer registered. Strong, unique legacy matches use a previously recorded HA name plus matching model, manufacturer evidence and area; ambiguous matches are skipped. Unmapped network trackers, logical services and disabled registrations are excluded. A separate integration scope groups configured entries by HA domain and reconciles load status, ignoring ignored discoveries. An independent relation scope reconciles the bidirectional Notion links between mapped devices and registered integration domains. There is no physical-disposal inference, page deletion, archival, automatic merging of unrelated devices, or raw state export.
+Experimental version 0.10.0: independent opt-in synchronization of HA areas, device names, available hardware details and HA registration membership (Home Assistant OS, aarch64). Stable primary and explicitly recorded additional device IDs identify existing rows. The inventory scope can create new relevant registrations and record whether a mapped device is registered, partially registered, disabled or no longer registered. Strong, unique legacy matches use a previously recorded HA name plus matching model, manufacturer evidence and area; ambiguous matches are skipped. Unmapped network trackers, logical services and disabled registrations are excluded. A separate integration scope groups configured entries by HA domain and reconciles load status, ignoring ignored discoveries. An independent relation scope reconciles the bidirectional Notion links between mapped devices and registered integration domains. An independent direct-link scope generates Home Assistant links for confirmed current area, device and integration registrations from a locally configured base URL. There is no physical-disposal inference, page deletion, archival, automatic merging of unrelated devices, or raw state export.
 
 ## Installation
 
@@ -18,6 +18,5 @@ The app uses the internal Supervisor proxy for the Home Assistant WebSocket API.
 - Select relevant devices, areas, and integrations for a concise knowledge base.
 - Describe automations and notifications in plain language.
 - Synchronize changes with Notion without overwriting manually maintained instructions.
-- Link to relevant Home Assistant pages.
 
 Keep credentials, personal inventory, actual configuration and logs out of this public repository.
