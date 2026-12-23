@@ -55,7 +55,7 @@ def index_automations(entries, states):
                 or not isinstance(item.get("attributes"), dict)):
             raise ProbeError("Automationen: ungueltiger oder doppelter Automationszustand")
         # Retain only the fields needed for identity/status, never live state attributes.
-        active[key] = {"state": item["state"], "id": item["attributes"].get("id")}
+        active[key] = {"state": item["state"], "id": item["attributes"].get("id"), "name": item["attributes"].get("friendly_name")}
     if len(set(registry) | set(active)) > MAX_AUTOMATIONS:
         raise ProbeError("Automationen: Sicherheitslimit fuer Leseprobe erreicht")
     return registry, active
@@ -165,12 +165,13 @@ def summarize(registry, active, read_config):
     return counts
 
 
-def audit(ws, entries, first_id):
+def audit(ws, entries, first_id, synchronize=None):
     try:
         # get_states is a local read, including non-registry automations; discard
         # all non-automation state values immediately and never send them to Notion.
         registry, active = index_automations(entries, request(ws, first_id, "get_states"))
         counter = first_id
+        configs = {}
         def read_config(key):
             nonlocal counter
             counter += 1
@@ -179,6 +180,8 @@ def audit(ws, entries, first_id):
                 return None
             if not isinstance(result, dict) or not isinstance(result.get("config"), dict):
                 raise ProbeError("Automationen: HA-Konfiguration unvollstaendig")
+            if synchronize is not None:
+                configs[key] = result["config"]
             return result["config"]
 
         c = summarize(registry, active, read_config)
@@ -193,8 +196,8 @@ def audit(ws, entries, first_id):
                 ("complex", "Verzweigungen / Skript- oder Template-Aktionen"),
                 ("notify", "Direkte Notify-Aktionen"), ("invalid", "Unstimmigkeiten / nicht unterstuetzte Strukturen")):
             print(f"Automationen - {label}: {c[key]}")
-        print("Automationen-Leseprobe abgeschlossen: keine Konfigurationen oder Zustaende exportiert.")
-        return 0
+        print("Automationen-Leseprobe abgeschlossen: keine Rohkonfigurationen oder Zustaende exportiert.")
+        return synchronize(registry, active, configs) if synchronize is not None else 0
     except ProbeError as error:
         print(f"Automationen-Leseprobe fehlgeschlagen: {error}")
         return 1

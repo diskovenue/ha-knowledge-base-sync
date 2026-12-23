@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0
+
+- Independent opt-in HA automation documentation by stable configuration ID, native activation status, name, entity ID and confirmed editor URL. Generate conservative German When/Conditions/Then summaries locally; no AI API, raw YAML, notification body, or arbitrary payload export. Preserve legacy rows and mark unsupported or partial logic. Dry-run default, guarded writes, verification.
+
 ## 0.11.0
 
 - Local automation read coverage audit: identify runtime and registry-only automations, configuration availability, stable IDs and structural features. Counts only; no automation state or configuration export, no automation/Notion mutations in this scope.

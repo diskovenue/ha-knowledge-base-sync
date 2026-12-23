@@ -9,6 +9,7 @@ from integrations import sync_integrations
 from device_integrations import sync_device_integrations
 from ha_links import sync_ha_links
 from automation_audit import audit
+from automation_sync import sync as sync_automations
 
 COMMANDS = (
     ("Etagen", "config/floor_registry/list"),
@@ -78,7 +79,10 @@ def main():
             links_ok = sync_ha_links(registries["config/area_registry/list"],
                                      registries["config/device_registry/list"],
                                      registries["config_entries/get"])
-        automation_ok = audit(ws, registries["config/entity_registry/list"], len(COMMANDS) + 1)
+        automation_ok = audit(ws, registries["config/entity_registry/list"], len(COMMANDS) + 1,
+            synchronize=lambda registry, active, configs: sync_automations(
+                registry, active, configs, registries["config/entity_registry/list"],
+                registries["config/device_registry/list"], registries["config/area_registry/list"]))
         return max(areas_ok, stock_status, devices_ok, details_ok, integrations_ok, relations_ok, links_ok, automation_ok)
     except Exception as exc:
         print(f"Leseprobe abgebrochen: {type(exc).__name__}")
