@@ -1,6 +1,6 @@
 # Knowledge Base Sync (Test)
 
-Version 0.12.0 compares Home Assistant areas, existing mapped device names, device details registration membership and integration domains with configured Notion data sources. Write modes are separately opt-in.
+Version 0.12.1 compares Home Assistant areas, existing mapped device names, device details registration membership and integration domains with configured Notion data sources. Write modes are separately opt-in.
 
 1. Create an internal Notion connection with read content access. For write mode, enable update and insert content capabilities, and share only the intended data source.
 2. Enter the connection token in `notion_token` and the data source UUID (or a database UUID with exactly one source) in `notion_areas_data_source_id` in the local app configuration.

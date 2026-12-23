@@ -99,7 +99,7 @@ class Describe:
         out=[]
         for v in listify(value):
             if isinstance(v,str) and CLOCK.fullmatch(v):
-                out.append(v+" Uhr")
+                out.append((v[:5] if v.endswith(":00") and len(v)==8 else v)+" Uhr")
             elif isinstance(v,str) and ENTITY.fullmatch(v):
                 out.append("Zeit aus "+self.name(v))
             else:
@@ -159,7 +159,13 @@ class Describe:
             if "for" in item:text+="; bleibt so für "+self.duration(item["for"])
         elif t=="numeric_state":
             self.extra(item,{"trigger","platform","entity_id","above","below","for","target"})
-            text=target+" überschreitet die Schwelle in den Bereich "+self.threshold(item)
+            threshold=self.threshold(item)
+            if "below" in item and "above" not in item and threshold.startswith("unter "):
+                text=target+" fällt "+threshold
+            elif "above" in item and "below" not in item and threshold.startswith("über "):
+                text=target+" steigt "+threshold
+            else:
+                text=target+" wechselt in den Bereich "+threshold
             if "for" in item:text+="; bleibt dort für "+self.duration(item["for"])
         elif t=="time_pattern":
             self.extra(item,{"trigger","platform","hours","minutes","seconds"})
@@ -206,7 +212,11 @@ class Describe:
         if t=="time":
             self.extra(item,{"condition","after","before","weekday"})
             if "after" in item and "before" in item:
-                parts=["Zeitfenster von "+self.clock(item["after"])+" bis "+self.clock(item["before"])+" (ggf. über Mitternacht)"]
+                after,before=item["after"],item["before"]
+                known=all(isinstance(v,str) and CLOCK.fullmatch(v) for v in (after,before))
+                spans_midnight=known and (after+":00" if len(after)==5 else after)>=(before+":00" if len(before)==5 else before)
+                suffix=" (über Mitternacht)" if spans_midnight else " (ggf. über Mitternacht)" if not known else ""
+                parts=["Zeitfenster von "+self.clock(after)+" bis "+self.clock(before)+suffix]
             else:
                 parts=[("nach " if field=="after" else "vor ")+self.clock(item[field]) for field in ("after","before") if field in item]
             if "weekday" in item:parts.append(self.weekdays(item["weekday"]))
@@ -216,8 +226,10 @@ class Describe:
             parts=[]
             for field in ("after","before"):
                 if item.get(field) in ("sunrise","sunset"):
-                    p=("nach " if field=="after" else "vor ")+{"sunrise":"Sonnenaufgang","sunset":"Sonnenuntergang"}[item[field]]
-                    if field+"_offset" in item:p+=" mit Versatz "+self.duration(item[field+"_offset"])
+                    event=self.sun_event(item[field],item.get(field+"_offset"))
+                    p=("nach " if field=="after" else "vor ")+event
+                    if item.get(field+"_offset") is not None and (event.startswith(tuple("0123456789")) or "Zeitversatz" in event):
+                        p=("nach " if field=="after" else "vor ")+"dem Zeitpunkt "+event
                     parts.append(p)
             return " und ".join(parts) or self.unclear("Sonnenstandsbedingung")
         if t=="device":return self.unclear("Gerätebedingung: "+(self.targets(item) or "Gerät"))
@@ -264,6 +276,12 @@ class Describe:
             target=self.targets(item,data=True)
             data=item.get("data",{})
             self.extra(item,{"action","service","target","data","entity_id","device_id","area_id"})
+            if domain=="hassio" and method in ("app_start","addon_start"):
+                key="app" if method=="app_start" else "addon"
+                slug=data.get(key) if isinstance(data,dict) else None
+                if isinstance(slug,str) and re.fullmatch(r"(?:[a-f0-9]{8}_|local_)?knowledge_base_sync",slug) and set(data)=={key} and not target and not item.get("target"):
+                    return "Knowledge Base Sync starten"
+                return self.unclear("Home-Assistant-App starten")
             if domain=="notify":
                 # Never copy text, title, payload, addresses, recipients or template code.
                 return "Benachrichtigung über "+service+((" an "+target) if target else "")+" (Inhalt in HA)"

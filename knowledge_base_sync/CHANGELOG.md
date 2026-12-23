@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.1
+
+- Improve threshold direction, clock and solar-offset wording; explicitly describe local Knowledge Base Sync app-start actions when the static target is identified. Unknown app targets remain partial. No additional data exports or synchronization permissions.
+
 ## 0.12.0
 
 - Independent opt-in HA automation documentation by stable configuration ID, native activation status, name, entity ID and confirmed editor URL. Generate conservative German When/Conditions/Then summaries locally; no AI API, raw YAML, notification body, or arbitrary payload export. Preserve legacy rows and mark unsupported or partial logic. Dry-run default, guarded writes, verification.

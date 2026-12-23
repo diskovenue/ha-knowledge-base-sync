@@ -43,10 +43,36 @@ class DescriptionTests(unittest.TestCase):
                           {"action":"notify.group","data":{"message":"SECRET","title":"PRIVATE"}}])
         out,partial=current(c)
         text=out["alpha"][s.BODY]
-        for word in ("Sonnenuntergang","15 Min. vor","23:00:00","Saison","Fensterlicht einschalten","Fensterlicht ausschalten","notify.group"):self.assertIn(word,text)
+        for word in ("Sonnenuntergang","15 Min. vor","23:00 Uhr","Saison","Fensterlicht einschalten","Fensterlicht ausschalten","notify.group"):self.assertIn(word,text)
         self.assertNotIn("SECRET",text)
         self.assertNotIn("PRIVATE",text)
         self.assertEqual(partial,0)
+
+    def test_threshold_direction_and_clock(self):
+        for bounds,expected in [({"below":3},"fällt unter 3"),({"above":7},"steigt über 7"),({"above":2,"below":7},"wechselt in den Bereich über 2 und unter 7")]:
+            text,complete=d.describe(config(triggers=[{"trigger":"numeric_state","entity_id":"sensor.test","for":{"minutes":15},**bounds}]),{}, {}, {})
+            self.assertTrue(complete)
+            self.assertIn(expected,text)
+            self.assertIn("15 Min.",text)
+
+    def test_app_start_recognizes_only_static_own_app(self):
+        for method,key in [("app_start","app"),("addon_start","addon")]:
+            for slug in ["knowledge_base_sync","local_knowledge_base_sync","0123abcd_knowledge_base_sync"]:
+                text,complete=d.describe(config(actions=[{"action":"hassio."+method,"data":{key:slug}}]),{}, {}, {})
+                self.assertTrue(complete)
+                self.assertIn("Knowledge Base Sync starten",text)
+            text,complete=d.describe(config(actions=[{"action":"hassio."+method,"data":{key:"{{ secret }}"}}]),{}, {}, {})
+            self.assertFalse(complete)
+            self.assertIn("Home-Assistant-App starten",text)
+            self.assertNotIn("secret",text)
+
+    def test_time_windows_and_sun_offsets(self):
+        c=config(conditions=[{"condition":"time","after":"06:30:00","before":"12:00:00"},{"condition":"time","after":"22:00","before":"01:00"},{"condition":"sun","after":"sunset","after_offset":"-01:00:00"}])
+        text,complete=d.describe(c,{}, {}, {})
+        self.assertTrue(complete)
+        self.assertIn("06:30 Uhr bis 12:00 Uhr und",text)
+        self.assertIn("22:00 Uhr bis 01:00 Uhr (über Mitternacht)",text)
+        self.assertIn("nach dem Zeitpunkt 60 Min. vor Sonnenuntergang",text)
 
     def test_template_and_unknown_parameters_labeled_without_leak(self):
         c=config(conditions=[{"condition":"template","value_template":"{{ SECRET }}"}],
@@ -74,7 +100,7 @@ class DescriptionTests(unittest.TestCase):
                  conditions=[{"condition":"trigger","id":"on"}])
         text,complete=d.describe(c,{}, {}, {})
         self.assertTrue(complete)
-        self.assertIn("ausgelöst durch 06:30:00 Uhr oder Sonnenuntergang",text)
+        self.assertIn("ausgelöst durch 06:30 Uhr oder Sonnenuntergang",text)
 
 class SyncTests(unittest.TestCase):
     def test_create_idempotence_and_legacy_preserved(self):
