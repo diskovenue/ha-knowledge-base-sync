@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0
+
+- Independent opt-in automatic device-to-integration relation synchronization from confirmed primary and additional device registrations. Validates bidirectional relation schema and complete current domain mappings; deduplicates links, preserves legacy fields, and verifies changes.
+
 ## 0.8.0
 
 - Independent opt-in integration-domain membership and aggregated load status from configured entries; excludes ignored discoveries and preserves existing friendly titles.

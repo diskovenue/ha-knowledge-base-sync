@@ -6,6 +6,7 @@ from devices import compare_devices_with_notion
 from device_details import sync_device_details
 from device_inventory import sync_inventory
 from integrations import sync_integrations
+from device_integrations import sync_device_integrations
 
 COMMANDS = (
     ("Etagen", "config/floor_registry/list"),
@@ -62,7 +63,13 @@ def main():
                                          registries["config_entries/get"],
                                          registries["config/area_registry/list"]) if not areas_ok else 1
         integrations_ok = sync_integrations(registries["config_entries/get"])
-        return max(areas_ok, stock_status, devices_ok, details_ok, integrations_ok)
+        if stock_status or integrations_ok:
+            print("Geraete-Integrationen: wegen fehlgeschlagenem Bestandsabgleich uebersprungen.")
+            relations_ok = 1
+        else:
+            relations_ok = sync_device_integrations(registries["config/device_registry/list"],
+                                                    registries["config_entries/get"])
+        return max(areas_ok, stock_status, devices_ok, details_ok, integrations_ok, relations_ok)
     except Exception as exc:
         print(f"Leseprobe abgebrochen: {type(exc).__name__}")
         return 1
