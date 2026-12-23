@@ -1,6 +1,6 @@
 # Knowledge Base Sync (Test)
 
-Version 0.10.0 compares Home Assistant areas, existing mapped device names, device details registration membership and integration domains with configured Notion data sources. Write modes are separately opt-in.
+Version 0.11.0 compares Home Assistant areas, existing mapped device names, device details registration membership and integration domains with configured Notion data sources. Write modes are separately opt-in.
 
 1. Create an internal Notion connection with read content access. For write mode, enable update and insert content capabilities, and share only the intended data source.
 2. Enter the connection token in `notion_token` and the data source UUID (or a database UUID with exactly one source) in `notion_areas_data_source_id` in the local app configuration.
@@ -73,3 +73,7 @@ Add a URL property named `HA-Link` to each configured area, device and integrati
 Set `notion_ha_links_mode: dry_run` initially; check aggregate link counts, then set `apply` to synchronize only the URL property. Links use confirmed stable area IDs, device UUIDs and integration domains. The current primary device registration is preferred; if it is missing, a confirmed remaining alias is selected deterministically. Missing registry entries clear the managed link, but legacy rows without a HA ID are never assigned one. No links are inferred from names. Configured but disabled entries may still have links to their registry details. Only registration presence is verified, not HTTP reachability or browser login. No credentials in the URLs.
 
 The entire plan is validated before writes; source schema, identity, statuses, duplicate IDs and page parents are checked. Large change/clear batches stop for review. Each row is re-read before updating and all scopes are rechecked after application. Repeat a run after partial failure. Other sync scopes must succeed first. The default is read-only and links are never logged.
+
+## Automation coverage audit
+
+A read-only local audit uses the HA WebSocket `get_states` command to identify runtime automation entities (including those without registry IDs) and `automation/config` for their actual configuration. Non-automation states are discarded immediately. Only summary counts are logged: present/enabled/disabled, readable configurations, stable IDs, blueprints, structural complexity, and directly specified notify actions. Indirect notifications through scripts or templates may not be detected; this is coverage, not an execution or safety test. Blueprint inputs and message bodies are never exposed. The audit never executes actions, changes or enables automations, saves state data, or transfers automation configuration to Notion or another service. It requires no additional options or permissions beyond the existing local Supervisor read access. The Notion automation database is unchanged by this release.

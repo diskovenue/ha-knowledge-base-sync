@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0
+
+- Local automation read coverage audit: identify runtime and registry-only automations, configuration availability, stable IDs and structural features. Counts only; no automation state or configuration export, no automation/Notion mutations in this scope.
+
 ## 0.10.0
 
 - Independent opt-in direct HA links for confirmed rooms, devices and configured integration domains; configured local origin only, no credentials in URLs. Clear removed links and use confirmed device aliases when the primary registration is missing. Dry-run, bounded writes and verification.

@@ -8,6 +8,7 @@ COPY device_inventory.py /device_inventory.py
 COPY integrations.py /integrations.py
 COPY device_integrations.py /device_integrations.py
 COPY ha_links.py /ha_links.py
+COPY automation_audit.py /automation_audit.py
 COPY run.sh /run.sh
 RUN chmod 0755 /run.sh
 CMD ["/run.sh"]
