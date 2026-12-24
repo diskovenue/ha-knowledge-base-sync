@@ -11,13 +11,14 @@ from rooms import (API_BASE, ProbeError, api_request, notion_request, read_rows,
                    retrieve_page, select_property, text_property, text_value, validated_page_id)
 
 KEY="HA-Automations-ID"
+FUNKEY="HA-Funktions-ID"
 ENT="HA-Entität"
 STATUS="HA-Aktivierung"
 TITLE="Name"
 TYPE="Typ"
 BODY="Ablauf"
 LINK="HA-Link"
-PROPERTIES={KEY:"rich_text", ENT:"rich_text", STATUS:"select", TITLE:"title",
+PROPERTIES={KEY:"rich_text", FUNKEY:"rich_text", ENT:"rich_text", STATUS:"select", TITLE:"title",
             TYPE:"select", BODY:"rich_text", LINK:"url"}
 STATES={"Eingeschaltet","Ausgeschaltet","Deaktiviert","Nicht verfügbar","Nicht mehr registriert"}
 ABSENT="Nicht mehr registriert"
@@ -116,6 +117,10 @@ def plan(current,rows,source):
         seen.add(page)
         old=snapshot(row)
         key=old[KEY]
+        if old[FUNKEY]:
+            if key or old[TYPE] not in ("Helfer","Benachrichtigung") or not old[FUNKEY].startswith(("helper:", "notify:")):
+                raise ProbeError("Automationen: kollidierende Funktions-ID")
+            continue
         if not key:
             if old[STATUS] or old[ENT] or old[BODY] or old[LINK] is not None:
                 raise ProbeError("Automationen: automatisch verwaltete Felder ohne stabile ID")
@@ -165,10 +170,10 @@ def check_schema(token,source):
         raise ProbeError("Automationen: Notion-Auswahloptionen fehlen") from None
 
 
-def write(token,source,current,actions):
+def write(token,source,current,actions,plan_fn=plan):
     for operation,page,before,changes in actions:
         if operation=="create":
-            fresh,_=plan(current,read_rows(token,source,property_schema=PROPERTIES),source)
+            fresh,_=plan_fn(current,read_rows(token,source,property_schema=PROPERTIES),source)
             if (operation,page,before,changes) not in fresh:
                 raise ProbeError("Automationen: neue Zeile zwischenzeitlich geaendert")
             url=API_BASE+"pages"; method="POST"

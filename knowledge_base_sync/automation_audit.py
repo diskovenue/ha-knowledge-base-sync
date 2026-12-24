@@ -13,7 +13,7 @@ COMPLEX = {"choose", "if", "repeat", "parallel", "wait_for_trigger", "wait_templ
 
 def request(ws, number, command, **params):
     # This function deliberately does not support arbitrary or mutating commands.
-    if command not in ("get_states", "automation/config"):
+    if command not in ("get_states", "automation/config", "get_services"):
         raise ProbeError("Automationen: unzulaessige HA-Operation")
     ws.send(json.dumps({"id": number, "type": command, **params}))
     response = json.loads(ws.recv())

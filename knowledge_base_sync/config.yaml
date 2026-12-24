@@ -1,6 +1,6 @@
 name: "Knowledge Base Sync (Test)"
 description: "Geschuetzter Abgleich von HA-Bereichen, Geraetenamen, Details und Geraetebestand, Integrationen, Beziehungen und Direktlinks mit Notion."
-version: "0.12.1"
+version: "0.13.0"
 slug: "knowledge_base_sync"
 arch:
   - aarch64
@@ -23,6 +23,7 @@ options:
   notion_ha_links_mode: "dry_run"
   notion_automations_data_source_id: ""
   notion_automations_sync_mode: "dry_run"
+  notion_functions_sync_mode: "dry_run"
 schema:
   notion_token: password?
   notion_areas_data_source_id: str?
@@ -38,3 +39,4 @@ schema:
   notion_ha_links_mode: list(dry_run|apply)
   notion_automations_data_source_id: str?
   notion_automations_sync_mode: list(dry_run|apply)
+  notion_functions_sync_mode: list(dry_run|apply)

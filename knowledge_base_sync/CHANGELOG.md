@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0
+
+- Add independent dry-run/apply inventory of supported virtual helpers and named notification actions, guarded stable identity, direct structured automation references, and a shared-source scope boundary. Requires additive HA-Funktions-ID and Registriert status option. No YAML file access, recipient or live value export.
+
 ## 0.12.1
 
 - Improve threshold direction, clock and solar-offset wording; explicitly describe local Knowledge Base Sync app-start actions when the static target is identified. Unknown app targets remain partial. No additional data exports or synchronization permissions.
