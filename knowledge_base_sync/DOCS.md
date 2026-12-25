@@ -1,6 +1,6 @@
 # Knowledge Base Sync (Test)
 
-Version 0.14.0 compares Home Assistant areas, existing mapped device names, device details registration membership and integration domains with configured Notion data sources. Write modes are separately opt-in.
+Version 0.15.0 compares Home Assistant areas, existing mapped device names, device details registration membership and integration domains with configured Notion data sources. Write modes are separately opt-in.
 
 1. Create an internal Notion connection with read content access. For write mode, enable update and insert content capabilities, and share only the intended data source.
 2. Enter the connection token in `notion_token` and the data source UUID (or a database UUID with exactly one source) in `notion_areas_data_source_id` in the local app configuration.
@@ -97,3 +97,7 @@ Current views filter by nonempty HA-Funktions-ID and HA-Aktivierung other than N
 ## HA labels (0.14.0)
 
 Add the multi-select property `HA-Labels` to the configured areas and devices data sources. Set `notion_ha_labels_mode: dry_run` initially; choose `apply` after reviewing the aggregate counts. Only explicitly assigned current area and mapped device registry labels are synchronized, combining confirmed additional device registrations. No inferred or entity-level labels, no labels on legacy rows, no raw state or label metadata export. Invalid or unavailable registry mappings and ambiguous label names abort the scope. Removed labels are cleared from managed rows; existing Notion option definitions are not deleted.
+
+## Synchronization heartbeat (0.15.0)
+
+Optional: create a dedicated, one-row Notion data source with title property `Abgleich`, date properties `Letzter Versuch` and `Letzter erfolgreicher Abgleich`, and select `Laufergebnis` with options `Läuft`, `Erfolgreich`, `Fehlgeschlagen`, `Testlauf`, `Unvollständig`. The only row must have title `Home Assistant → Notion`. Share this data source with the existing Notion integration; set `notion_status_data_source_id` locally and leave `notion_status_mode: dry_run` until the reader validates it. Then choose `apply`. The status is independent of the inventory modes: a test or incomplete configuration never advances last success. A full success requires all area, device, integration, link, automation, helper and label scopes configured with all ten modes set to apply, validated by the complete run exit code. The optional status scope only updates the three existing fields, not the schema or content; no logs, secrets or individual device states are written. A failure to reach Notion leaves the previous timestamp unchanged; a Notion formula can signal the data becoming stale after 30 hours, or an unfinished run after two hours. Times are UTC instants; Notion displays them using its local settings.

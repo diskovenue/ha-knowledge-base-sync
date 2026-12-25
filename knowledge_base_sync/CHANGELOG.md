@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0
+
+- Optional single-row Notion heartbeat with validated target, start/result and last successful completion timestamps, dry-run default, strict full-apply check, guarded updates and read-back verification. A failed, incomplete or dry-run sync never advances last success. No HA write access added.
+
 ## 0.14.0
 
 - Independent opt-in direct HA area and device label synchronization; additive multi-select schema, exact names, guarded writes, verification, no inherited or entity-level labels.

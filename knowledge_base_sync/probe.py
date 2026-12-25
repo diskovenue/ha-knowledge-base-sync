@@ -9,6 +9,7 @@ from integrations import sync_integrations
 from device_integrations import sync_device_integrations
 from ha_links import sync_ha_links
 from ha_labels import sync_labels
+from sync_status import monitored
 from automation_audit import audit
 from automation_sync import sync as sync_automations
 from helper_sync import sync as sync_functions
@@ -105,4 +106,4 @@ def main():
             ws.close()
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(monitored(main))
