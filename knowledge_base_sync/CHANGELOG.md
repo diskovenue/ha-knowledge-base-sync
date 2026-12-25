@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.1
+
+- Fix status heartbeat timestamps to match Notion date-property minute precision. Exact guarded verification remains unchanged.
+
 ## 0.15.0
 
 - Optional single-row Notion heartbeat with validated target, start/result and last successful completion timestamps, dry-run default, strict full-apply check, guarded updates and read-back verification. A failed, incomplete or dry-run sync never advances last success. No HA write access added.

@@ -32,8 +32,17 @@ def options():
         return json.load(handle)
 
 
+def minute_stamp(instant):
+    """Notion date properties store time at minute precision."""
+    if instant.tzinfo is None:
+        raise ProbeError("Sync-Status: Zeitstempel ohne Zeitzone")
+    return instant.astimezone(timezone.utc).replace(second=0, microsecond=0).isoformat(timespec="milliseconds")
+
+
 def utcnow():
-    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+    # Send the actual persisted precision, not milliseconds which Notion truncates.
+    # This preserves exact post-write verification instead of ignoring differences.
+    return minute_stamp(datetime.now(timezone.utc))
 
 
 def as_iso(value):
@@ -156,9 +165,9 @@ def begin(opts):
         return None
     attempted = utcnow()
     if before[0] and attempted <= before[0]:
-        raise ProbeError("Sync-Status: Uhrzeit liegt nicht nach dem letzten Versuch")
+        raise ProbeError("Sync-Status: letzter Versuch in gleicher oder spaeterer Minute; bitte kurz warten")
     if before[1] and attempted <= before[1]:
-        raise ProbeError("Sync-Status: Uhrzeit liegt nicht nach dem letzten Erfolg")
+        raise ProbeError("Sync-Status: letzter Erfolg in gleicher oder spaeterer Minute; bitte kurz warten")
     expected = (attempted, before[1], RUNNING)
     patch(token, source, page, before,
           {ATTEMPT: date_value(attempted), RESULT: result_value(RUNNING)}, expected)

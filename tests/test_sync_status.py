@@ -2,6 +2,7 @@ import copy
 import contextlib
 import io
 import unittest
+from datetime import datetime, timezone, timedelta
 from unittest.mock import patch
 
 import sync_status as s
@@ -10,8 +11,8 @@ from test_device_integrations import uid
 
 SOURCE, PAGE = uid(700), uid(701)
 START = "2026-01-01T04:15:00.000+00:00"
-END = "2026-01-01T04:15:15.000+00:00"
-OLD = "2025-12-31T04:15:15.000+00:00"
+END = "2026-01-01T04:16:00.000+00:00"
+OLD = "2025-12-31T04:15:00.000+00:00"
 
 
 def config():
@@ -46,6 +47,23 @@ class StatusTests(unittest.TestCase):
             changed = dict(opts, **{key: ""})
             self.assertEqual(s.configured_outcome(changed), s.INCOMPLETE)
         self.assertEqual(s.configured_outcome(dict(opts, notion_status_data_source_id=opts[s.SOURCE_OPTIONS[0]])), s.INCOMPLETE)
+
+    def test_notion_minute_precision_and_offset(self):
+        raw = datetime(2026, 1, 1, 5, 15, 5, 712345,
+                       tzinfo=timezone(timedelta(hours=1)))
+        self.assertEqual(s.minute_stamp(raw), START)
+        with self.assertRaises(ProbeError):
+            s.minute_stamp(raw.replace(tzinfo=None))
+        # Actual API persistence uses zero seconds and milliseconds.
+        self.assertEqual(s.snapshot(row("2026-01-01T04:15:00.000Z", OLD, s.RUNNING)),
+                         (s.minute_stamp(raw), OLD, s.RUNNING))
+
+    def test_same_minute_retries_preserve_guard(self):
+        previous = row(START, OLD, s.RUNNING)
+        with patch.object(s, "read_rows", return_value=(SOURCE, [previous])), patch.object(s, "notion_request", return_value=metadata()), patch.object(s, "patch") as write, patch.object(s, "utcnow", return_value=START):
+            with self.assertRaises(ProbeError):
+                s.begin(config())
+            write.assert_not_called()
 
     def test_normalize_times_and_empty_row(self):
         self.assertEqual(s.snapshot(row()), (None, None, ""))
