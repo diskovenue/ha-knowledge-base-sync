@@ -8,6 +8,7 @@ from device_inventory import sync_inventory
 from integrations import sync_integrations
 from device_integrations import sync_device_integrations
 from ha_links import sync_ha_links
+from ha_labels import sync_labels
 from automation_audit import audit
 from automation_sync import sync as sync_automations
 from helper_sync import sync as sync_functions
@@ -87,7 +88,15 @@ def main():
             return max(auto_ok, function_ok)
         automation_ok = audit(ws, registries["config/entity_registry/list"], len(COMMANDS) + 1,
                               synchronize=synchronize)
-        return max(areas_ok, stock_status, devices_ok, details_ok, integrations_ok, relations_ok, links_ok, automation_ok)
+        if areas_ok or stock_status or devices_ok:
+            print("HA-Labels: wegen fehlgeschlagenem Bestandsabgleich uebersprungen.")
+            labels_ok = 1
+        else:
+            labels_ok = sync_labels(registries["config/area_registry/list"],
+                                    registries["config/device_registry/list"],
+                                    registries["config_entries/get"],
+                                    registries["config/label_registry/list"])
+        return max(areas_ok, stock_status, devices_ok, details_ok, integrations_ok, relations_ok, links_ok, automation_ok, labels_ok)
     except Exception as exc:
         print(f"Leseprobe abgebrochen: {type(exc).__name__}")
         return 1

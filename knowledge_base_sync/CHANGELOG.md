@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0
+
+- Independent opt-in direct HA area and device label synchronization; additive multi-select schema, exact names, guarded writes, verification, no inherited or entity-level labels.
+
 ## 0.13.0
 
 - Add independent dry-run/apply inventory of supported virtual helpers and named notification actions, guarded stable identity, direct structured automation references, and a shared-source scope boundary. Requires additive HA-Funktions-ID and Registriert status option. No YAML file access, recipient or live value export.

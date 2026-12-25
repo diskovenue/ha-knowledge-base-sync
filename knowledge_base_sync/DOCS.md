@@ -1,6 +1,6 @@
 # Knowledge Base Sync (Test)
 
-Version 0.13.0 compares Home Assistant areas, existing mapped device names, device details registration membership and integration domains with configured Notion data sources. Write modes are separately opt-in.
+Version 0.14.0 compares Home Assistant areas, existing mapped device names, device details registration membership and integration domains with configured Notion data sources. Write modes are separately opt-in.
 
 1. Create an internal Notion connection with read content access. For write mode, enable update and insert content capabilities, and share only the intended data source.
 2. Enter the connection token in `notion_token` and the data source UUID (or a database UUID with exactly one source) in `notion_areas_data_source_id` in the local app configuration.
@@ -93,3 +93,7 @@ Reuse the automation data source. Add rich text `HA-Funktions-ID` and the select
 Local read-only `get_states`, entity registry and `get_services` identify basic input/counter/timer/schedule helpers and selected known virtual integrations without physical device association, plus named notify actions (not the generic send action, default alias, persistent notification or per-mobile-app endpoints). Notification entity groups are identified only by their registry platform. A named legacy action is not assumed to be a group: YAML membership and recipients are not exposed by the service registry. No action is executed. Registered helper identity is derived from registry ID or namespaced unique ID (hashed), with entity ID fallback for runtime-only objects, and notify actions use their registered action ID. Renaming an entity without a stable registry identity may create a new entry and mark the previous one absent. Never export state values, arbitrary attributes, raw configurations, notifications or recipients. Direct structured references from readable automation configurations are documented when found; absent references do not establish lack of use. Helper links lead to the helper overview, not individual editors. Unsupported helper integrations are omitted.
 
 Current views filter by nonempty HA-Funktions-ID and HA-Aktivierung other than Nicht mehr registriert. Removed registrations are marked absent, not deleted. All writes are bounded, rechecked and verified.
+
+## HA labels (0.14.0)
+
+Add the multi-select property `HA-Labels` to the configured areas and devices data sources. Set `notion_ha_labels_mode: dry_run` initially; choose `apply` after reviewing the aggregate counts. Only explicitly assigned current area and mapped device registry labels are synchronized, combining confirmed additional device registrations. No inferred or entity-level labels, no labels on legacy rows, no raw state or label metadata export. Invalid or unavailable registry mappings and ambiguous label names abort the scope. Removed labels are cleared from managed rows; existing Notion option definitions are not deleted.
