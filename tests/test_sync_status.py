@@ -133,5 +133,98 @@ class StatusTests(unittest.TestCase):
             final.assert_called_once_with(ctx, 1, opt)
 
 
+ENTITY = "input_datetime.test_sync_helper"
+STAMP = datetime.fromisoformat(END).timestamp()
+
+
+def helper_state(stamp=STAMP, has_date=True, has_time=True, entity=ENTITY, state="2026-01-01 05:16:00"):
+    return {"entity_id": entity, "state": state,
+            "attributes": {"timestamp": stamp, "has_date": has_date, "has_time": has_time}}
+
+
+class HelperTests(unittest.TestCase):
+    def test_only_confirmed_full_success_reports(self):
+        opt = dict(config(), ha_success_helper=ENTITY)
+        dry = dict(opt, notion_ha_labels_mode="dry_run")
+        for original, latest, code, error, expected in [
+            (opt, opt, 0, None, True),
+            (opt, opt, 1, None, False),
+            (dry, dry, 0, None, False),
+            (opt, dry, 0, None, False),
+            (opt, opt, 0, ProbeError("verification failed"), False),
+        ]:
+            with self.subTest(code=code, dry=original == dry, changed=original != latest, error=error):
+                ctx = ("test-token", SOURCE, PAGE, (START, OLD, s.RUNNING), original)
+                with patch.object(s, "options", side_effect=[original, latest]), patch.object(s, "begin", return_value=ctx), patch.object(s, "patch", side_effect=error), patch.object(s, "utcnow", return_value=END), patch.object(s, "report_success") as report, contextlib.redirect_stdout(io.StringIO()):
+                    result = s.monitored(lambda: code)
+                    if expected:
+                        self.assertEqual(result, 0)
+                        report.assert_called_once_with(latest, END)
+                    else:
+                        report.assert_not_called()
+        with patch.object(s, "options", return_value=opt), patch.object(s, "begin", return_value=None), patch.object(s, "report_success") as report:
+            s.monitored(lambda: 0)
+            report.assert_not_called()
+
+    def test_helper_error_does_not_change_successful_notion_outcome(self):
+        opt = dict(config(), ha_success_helper=ENTITY)
+        ctx = ("test-token", SOURCE, PAGE, (START, OLD, s.RUNNING), opt)
+        with patch.object(s, "options", return_value=opt), patch.object(s, "begin", return_value=ctx), patch.object(s, "patch") as notion_write, patch.object(s, "utcnow", return_value=END), patch.object(s, "report_success", side_effect=ProbeError("helper unavailable")), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(s.monitored(lambda: 0), 1)
+            notion_write.assert_called_once()
+            self.assertEqual(notion_write.call_args.args[5], (START, END, s.OK))
+
+    def test_opt_in_and_explicit_safe_target(self):
+        with patch.object(s, "ha_request") as call:
+            for opts in ({}, {"ha_success_helper": ""}, {"ha_success_helper": None}):
+                s.report_success(opts, END)
+            for value in ("light.test", "input_datetime.foo/bar", "input_datetime.foo,input_datetime.bar", "input_datetime.*", 1):
+                with self.assertRaises(ProbeError):
+                    s.report_success({"ha_success_helper": value}, END)
+            call.assert_not_called()
+
+    def test_single_timestamp_write_and_readback(self):
+        with patch.dict("os.environ", {"SUPERVISOR_TOKEN": "test-token"}), patch.object(s, "ha_request", side_effect=[helper_state(STAMP-60), [], helper_state()]) as call, contextlib.redirect_stdout(io.StringIO()):
+            s.report_success({"ha_success_helper": ENTITY}, END)
+            self.assertEqual(call.call_args_list[0].args, ("test-token", "states/" + ENTITY))
+            self.assertEqual(call.call_args_list[1].args, ("test-token", "services/input_datetime/set_datetime", {"entity_id": ENTITY, "timestamp": STAMP}))
+            self.assertEqual(call.call_args_list[2].args, ("test-token", "states/" + ENTITY))
+
+    def test_current_helper_is_noop(self):
+        with patch.dict("os.environ", {"SUPERVISOR_TOKEN": "test-token"}), patch.object(s, "ha_request", return_value=helper_state()) as call, contextlib.redirect_stdout(io.StringIO()):
+            s.report_success({"ha_success_helper": ENTITY}, END)
+            self.assertTrue(all(c.args == ("test-token", "states/" + ENTITY) for c in call.call_args_list))
+
+    def test_missing_or_wrong_helper_never_written(self):
+        for state in (None, {}, helper_state(has_date=False), helper_state(has_time=False),
+                      helper_state(entity="input_datetime.other"), helper_state(state="unavailable"),
+                      helper_state(stamp="invalid"), helper_state(stamp=float("nan"))):
+            with patch.dict("os.environ", {"SUPERVISOR_TOKEN": "test-token"}), patch.object(s, "ha_request", return_value=state) as call:
+                with self.assertRaises(ProbeError):
+                    s.report_success({"ha_success_helper": ENTITY}, END)
+                call.assert_called_once_with("test-token", "states/" + ENTITY)
+
+    def test_failed_readback_is_error(self):
+        old = helper_state(STAMP-60)
+        with patch.dict("os.environ", {"SUPERVISOR_TOKEN": "test-token"}), patch.object(s, "ha_request", side_effect=[old, [], old]) as call:
+            with self.assertRaises(ProbeError):
+                s.report_success({"ha_success_helper": ENTITY}, END)
+            self.assertEqual(call.call_count, 3)
+
+    def test_request_uses_fixed_local_proxy_without_redirects_or_env_proxy(self):
+        import json
+        with patch.object(s.urllib.request, "build_opener") as build:
+            build.return_value.open.return_value = io.BytesIO(b"[]")
+            s.ha_request("test-token", "services/input_datetime/set_datetime", {"entity_id": ENTITY, "timestamp": STAMP})
+            self.assertIsInstance(build.call_args.args[0], s.urllib.request.ProxyHandler)
+            self.assertEqual(build.call_args.args[0].proxies, {})
+            self.assertIsInstance(build.call_args.args[1], s.NoRedirect)
+            req = build.return_value.open.call_args.args[0]
+            self.assertEqual(req.full_url, s.HA_CORE_API + "services/input_datetime/set_datetime")
+            self.assertEqual(req.get_method(), "POST")
+            self.assertEqual(req.get_header("Authorization"), "Bearer test-token")
+            self.assertEqual(json.loads(req.data), {"entity_id": ENTITY, "timestamp": STAMP})
+
+
 if __name__ == "__main__":
     unittest.main()

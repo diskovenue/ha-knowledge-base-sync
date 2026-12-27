@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.0
+
+- Optional local HA date-and-time helper heartbeat, only after full apply and verified successful Notion status. Single explicit target, local Supervisor proxy, read-back verification; failure preserves the confirmed Notion outcome and does not advance the helper on incomplete or failed runs. No new credentials or schema changes.
+
 ## 0.15.1
 
 - Fix status heartbeat timestamps to match Notion date-property minute precision. Exact guarded verification remains unchanged.

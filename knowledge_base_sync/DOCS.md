@@ -1,6 +1,6 @@
 # Knowledge Base Sync (Test)
 
-Version 0.15.1 compares Home Assistant areas, existing mapped device names, device details registration membership and integration domains with configured Notion data sources. Write modes are separately opt-in.
+Version 0.16.0 compares Home Assistant areas, existing mapped device names, device details registration membership and integration domains with configured Notion data sources. Write modes are separately opt-in.
 
 1. Create an internal Notion connection with read content access. For write mode, enable update and insert content capabilities, and share only the intended data source.
 2. Enter the connection token in `notion_token` and the data source UUID (or a database UUID with exactly one source) in `notion_areas_data_source_id` in the local app configuration.
@@ -11,7 +11,7 @@ Required properties: text `HA-Bereich-ID`, `HA-Name`, `HA-Etagen-ID`; select `Et
 
 A 404 can mean an incorrect UUID or missing access; grant access to the intended database. A 403 in write mode can mean the connection lacks update/insert capabilities. The Notion API receives only authentication, selected read requests and, in explicitly enabled write modes, room names, IDs and assigned floors. With device apply enabled, only the current HA device names for already mapped inventory rows are additionally submitted. With device details apply enabled, known hardware metadata and area relations are also submitted. With inventory apply enabled, new eligible device IDs, names, available hardware metadata, area relations and registration membership are submitted. No live states, full device registry, secrets or unrelated HA data are exported. Logs contain summary counts only. The token stays in local app options (which may be included in protected HA backups).
 
-The Home Assistant Supervisor API proxy grants administrative access; implemented HA commands are read-only. No exposed ports. Supported architecture: aarch64.
+The Home Assistant Supervisor API proxy grants administrative access; inventory commands are read-only. The opt-in success helper is the only HA write operation. No exposed ports. Supported architecture: aarch64.
 
 ## Device name synchronization (optional)
 
@@ -101,3 +101,11 @@ Add the multi-select property `HA-Labels` to the configured areas and devices da
 ## Synchronization heartbeat (0.15.0)
 
 Optional: create a dedicated, one-row Notion data source with title property `Abgleich`, date properties `Letzter Versuch` and `Letzter erfolgreicher Abgleich`, and select `Laufergebnis` with options `Läuft`, `Erfolgreich`, `Fehlgeschlagen`, `Testlauf`, `Unvollständig`. The only row must have title `Home Assistant → Notion`. Share this data source with the existing Notion integration; set `notion_status_data_source_id` locally and leave `notion_status_mode: dry_run` until the reader validates it. Then choose `apply`. The status is independent of the inventory modes: a test or incomplete configuration never advances last success. A full success requires all area, device, integration, link, automation, helper and label scopes configured with all ten modes set to apply, validated by the complete run exit code. The optional status scope only updates the three existing fields, not the schema or content; no logs, secrets or individual device states are written. A failure to reach Notion leaves the previous timestamp unchanged; a Notion formula can signal the data becoming stale after 30 hours, or an unfinished run after two hours. Times are UTC instants, explicitly normalized to Notion’s minute precision before writing; Notion displays them using its local settings. If restarting in the same minute, wait for the next minute.
+ 
+## Local HA success helper (0.16.0)
+
+Create a dedicated Home Assistant date-and-time helper (both date and time) in Settings > Devices & services > Helpers. Set the optional app option `ha_success_helper` to exactly its `input_datetime.*` entity ID; empty disables this scope. No additional credential or permission is needed. Leave all existing synchronization modes unchanged.
+
+Only after a successful full-apply run AND a verified Notion status update with outcome Erfolgreich, the app calls `input_datetime.set_datetime` on this one helper via the existing internal Supervisor proxy. It sets the same confirmed UTC minute as in Notion (provided as a Unix timestamp, converted by HA to local time); reads before/after verify the target and the value. No dry run, incomplete configuration, failed inventory or failed heartbeat may update the helper. A helper write or verification failure is logged and returns a nonzero exit code without misrepresenting the successful Notion write. No automatic retries of uncertain service calls. The actual helper ID/value and tokens are never logged or exported as live state.
+
+After configuring this option, run once manually and verify the success timestamp and log line `HA-Erfolgszeitpunkt-Abgleich erfolgreich.` before enabling a separate HA watchdog automation. That automation can check after the expected daily sync whether the helper records a recent success; it must alert locally, even when Notion is inaccessible. It does not detect a complete HA outage while HA itself is offline. Never manually set the helper to simulate success in normal operation.
