@@ -1,6 +1,6 @@
-name: "Knowledge Base Sync (Test)"
+name: "Knowledge Base Sync"
 description: "Geschuetzter Abgleich von HA-Bereichen, Geraetenamen, Details und Geraetebestand, Integrationen, Beziehungen und Direktlinks mit Notion."
-version: "0.16.0"
+version: "0.16.1"
 slug: "knowledge_base_sync"
 arch:
   - aarch64

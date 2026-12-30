@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.1
+
+- Remove the test suffix from the app display name and align the documentation. App slug, configuration, permissions and synchronization logic are unchanged.
+
 ## 0.16.0
 
 - Optional local HA date-and-time helper heartbeat, only after full apply and verified successful Notion status. Single explicit target, local Supervisor proxy, read-back verification; failure preserves the confirmed Notion outcome and does not advance the helper on incomplete or failed runs. No new credentials or schema changes.
